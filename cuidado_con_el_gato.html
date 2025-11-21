@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuidado con el Gato - Moda Urbana (Estática)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Aplicando la tipografía Comic Sans a toda la página */
+        @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap');
+        
+        :root {
+            /* Paleta de colores */
+            --color-primary: #FF0000; /* Rojo principal */
+            --color-accent: #333333; /* Gris oscuro para acentos */
+            --color-text: #FFFFFF; /* Texto blanco */
+            --color-bg: #111111; /* Fondo negro */
+        }
+        
+        body {
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+        }
+
+        /* Estilos de botones con acentos de color */
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: var(--color-text);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #CC0000; /* Rojo más oscuro al pasar el ratón */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(255, 0, 0, 0.4), 0 2px 4px -2px rgba(255, 0, 0, 0.4);
+        }
+
+        /* Estilo para las pestañas activas */
+        .tab-active {
+            color: var(--color-primary) !important;
+            border-bottom: 3px solid var(--color-primary);
+            font-weight: 700;
+        }
+
+        /* Animación simple para el logo/título */
+        @keyframes pulse-red {
+            0%, 100% { color: var(--color-primary); }
+            50% { color: var(--color-text); }
+        }
+        .logo-animated {
+            animation: pulse-red 5s infinite;
+        }
+
+        /* Estilos para el modal */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-red': '#FF0000',
+                        'dark-gray': '#333333',
+                        'light-gray': '#AAAAAA',
+                        'background-dark': '#111111',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen">
+    <script type="module">
+        
+        // =========================================================================
+        // === DATOS DE PRODUCTO ESTATICOS CON IMAGENES DE EJEMPLO ===
+        // =========================================================================
+        const staticProducts = [
+            {
+                "id": 1,
+                "firebaseId": "p1",
+                "name": "Camiseta Overzise Gato Rojo",
+                "description": "El diseño más vendido. Algodón premium.",
+                "price": 35.00,
+                "category": "Hombres",
+                "type": "Camiseta",
+                "image": "https://images.unsplash.com/photo-1576566088235-ef0593444154?q=80&w=1500&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            },
+            {
+                "id": 2,
+                "firebaseId": "p2",
+                "name": "Vestido Midi Negro (Oferta)",
+                "description": "Vestido de corte moderno con logo sutil.",
+                "price": 79.99,
+                "category": "Mujeres",
+                "type": "Vestido",
+                "image": "https://images.unsplash.com/photo-1616428613437-d2e821101901?q=80&w=1500&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            },
+            {
+                "id": 3,
+                "firebaseId": "p3",
+                "name": "Gorra Clásica Roja",
+                "description": "Gorra de béisbol con emblema bordado.",
+                "price": 19.50,
+                "category": "Accesorios",
+                "type": "Sombrero",
+                "image": "https://images.unsplash.com/photo-1505740420928-5e560c062074?q=80&w=1500&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            },
+            {
+                "id": 4,
+                "firebaseId": "p4",
+                "name": "Chaqueta de Mezclilla Oscura",
+                "description": "Corte slim, edición limitada Gato Urbano.",
+                "price": 120.00,
+                "category": "Hombres",
+                "type": "Chaqueta",
+                "image": "https://images.unsplash.com/photo-1543087962-d99f24458514?q=80&w=1500&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            },
+            {
+                "id": 5,
+                "firebaseId": "p5",
+                "name": "Pantalón Cargo Ajustado",
+                "description": "Comodidad y estilo para el día a día.",
+                "price": 65.00,
+                "category": "Hombres",
+                "type": "Pantalón",
+                "image": "https://images.unsplash.com/photo-1558223616-5638c4c78103?q=80&w=1500&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            },
+            {
+                "id": 6,
+                "firebaseId": "p6",
+                "name": "Suéter de Lana Gris",
+                "description": "Ideal para clima frío, muy suave.",
+                "price": 55.00,
+                "category": "Mujeres",
+                "type": "Suéter",
+                "image": "https://images.unsplash.com/photo-1605650220979-d2b380f28e20?q=80&w=1500&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            }
+        ];
+        // =========================================================================
+
+        // === Función de Carga de Datos (Simplificada y Estática) ===
+        window.loadInitialData = () => {
+            const profileStatusElement = document.getElementById('profile-status');
+            
+            // Simular conexión exitosa de datos estáticos
+            window.appState.allProducts = staticProducts;
+            profileStatusElement.innerHTML = `<span class="text-blue-400 font-bold">Modo Estático.</span>`;
+
+            // Después de cargar, siempre actualizamos la vista
+            window.appState.cart = JSON.parse(localStorage.getItem('localCart') || '{}');
+            window.filterProducts();
+            window.renderCart();
+        };
+
+        // --- Funciones Globales para Interacción del Usuario ---
+        window.appState = {
+            currentView: 'Inicio',
+            allProducts: [], // Se llenará con staticProducts
+            filteredProducts: [],
+            cart: {}, // { productId: quantity }
+            productTypes: ['Todos', 'Camiseta', 'Vestido', 'Sombrero', 'Pantalón', 'Falda', 'Suéter', 'Chaqueta'],
+            currentFilterType: 'Todos',
+            isCartModalOpen: false,
+            isAuthModalOpen: false, 
+        };
+
+        window.filterProducts = () => {
+            let products = window.appState.allProducts;
+            const view = window.appState.currentView;
+            const filterType = window.appState.currentFilterType;
+
+            // 1. Filtrar por PESTAÑA de navegación
+            if (view !== 'Inicio' && view !== 'Carrito' && view !== 'Ofertas') {
+                products = products.filter(p => p.category === view);
+            } else if (view === 'Ofertas') {
+                // Simulación: Productos que tienen '(Oferta)' en el nombre
+                products = products.filter(p => p.name.includes('(Oferta)'));
+            }
+
+            // 2. Filtrar por TIPO DE PRODUCTO (el filtro de la izquierda)
+            if (filterType !== 'Todos') {
+                products = products.filter(p => p.type === filterType);
+            }
+
+            window.appState.filteredProducts = products;
+            window.renderContent();
+        };
+
+        window.changeView = (newView) => {
+            window.appState.currentView = newView;
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('tab-active');
+            });
+            document.getElementById(`nav-${newView}`).classList.add('tab-active');
+
+            if (newView === 'Carrito') {
+                window.toggleCartModal(true);
+            } else {
+                window.filterProducts();
+            }
+        };
+
+        window.changeFilterType = (newType) => {
+            window.appState.currentFilterType = newType;
+            document.querySelectorAll('.filter-link').forEach(link => {
+                link.classList.remove('bg-primary-red', 'text-white');
+                link.classList.add('bg-dark-gray', 'text-light-gray');
+            });
+            document.getElementById(`filter-${newType}`).classList.remove('bg-dark-gray', 'text-light-gray');
+            document.getElementById(`filter-${newType}`).classList.add('bg-primary-red', 'text-white');
+            window.filterProducts();
+        };
+        
+        // --- Lógica del Carrito (Persistencia Local) ---
+        window.addToCart = (product) => {
+            const cartItems = window.appState.cart;
+            const productId = product.firebaseId; 
+            const newQuantity = (cartItems[productId] || 0) + 1;
+            
+            // Lógica de Persistencia Local (LocalStorage)
+            window.appState.cart = { ...cartItems, [productId]: newQuantity };
+            localStorage.setItem('localCart', JSON.stringify(window.appState.cart));
+            window.renderCart(); // Actualiza la UI
+            
+            window.showNotification(`${product.name} añadido al carrito!`);
+        };
+
+        window.updateCartItem = (productId, delta) => {
+            const cartItems = window.appState.cart;
+            let newQuantity = (cartItems[productId] || 0) + delta;
+
+            if (newQuantity < 0) newQuantity = 0;
+
+            const updatedItems = { ...cartItems };
+            if (newQuantity === 0) {
+                delete updatedItems[productId];
+            } else {
+                updatedItems[productId] = newQuantity;
+            }
+
+            // Lógica de Persistencia Local (LocalStorage)
+            window.appState.cart = updatedItems;
+            localStorage.setItem('localCart', JSON.stringify(window.appState.cart));
+            window.renderCart(); // Actualiza la UI
+        };
+
+        // --- Lógica de Registro (Nueva) ---
+        window.toggleAuthModal = (open) => {
+            window.appState.isAuthModalOpen = open;
+            const modal = document.getElementById('auth-modal');
+            modal.classList.toggle('hidden', !open);
+            lucide.createIcons();
+            const message = document.getElementById('auth-message');
+            message.textContent = '';
+            message.classList.add('hidden');
+        };
+
+        // Función de registro simulada (ya no llama a PHP)
+        window.handleRegister = (event) => {
+            event.preventDefault();
+            const message = document.getElementById('auth-message');
+            message.textContent = '✅ REGISTRO ESTÁTICO EXITOSO. (La funcionalidad real requiere un servidor y base de datos).';
+            message.classList.remove('hidden', 'text-primary-red');
+            message.classList.add('text-green-400');
+            document.getElementById('register-form').reset();
+        };
+
+        // --- Lógica de Compra (Checkout - Simplificada) ---
+        window.checkout = () => {
+            const cartItems = window.appState.cart;
+            
+            if (Object.keys(cartItems).length === 0) {
+                window.showNotification("El carrito está vacío.");
+                return;
+            }
+
+            // Simulación de Compra Exitosa
+            window.appState.cart = {};
+            localStorage.setItem('localCart', '{}');
+            window.renderCart(); 
+            window.toggleCartModal(false);
+            window.showNotification(`🎉 ¡Compra Simulada realizada con éxito!`);
+        };
+
+
+        // --- Renderizado de UI ---
+        
+        window.renderContent = () => {
+            const mainContent = document.getElementById('main-content');
+            const view = window.appState.currentView;
+            let html = '';
+
+            if (view === 'Inicio') {
+                html = window.renderHome();
+            } else {
+                // Renderizado de las pestañas de producto
+                html = window.renderProductList(window.appState.filteredProducts, view);
+            }
+            mainContent.innerHTML = html;
+            // Asegurarse de que los iconos de lucide se rendericen
+            lucide.createIcons();
+        };
+
+        window.renderHome = () => {
+            // Mostrar los primeros 3 productos de la lista estática
+            const productsToShow = window.appState.allProducts.slice(0, 3); 
+            const productCards = productsToShow.length > 0 
+                ? productsToShow.map(p => window.renderProductCard(p)).join('')
+                : '<div class="text-center text-light-gray py-8">No hay productos disponibles.</div>';
+
+            return `
+                <div class="px-4 py-8 md:p-12 text-center">
+                    <h1 class="text-6xl md:text-8xl font-black logo-animated">Cuidado con el Gato</h1>
+                    <p class="text-light-gray text-xl md:text-2xl mt-4 max-w-2xl mx-auto">
+                        Tu destino de moda urbana, simple y llamativa.
+                        <span class="text-primary-red block mt-2">¡Nuevas colecciones cada semana!</span>
+                    </p>
+                    <button onclick="window.changeView('Hombres')" class="btn-primary mt-8 px-8 py-3 rounded-lg text-lg font-bold">
+                        Explora Ahora
+                    </button>
+                </div>
+                <div class="grid md:grid-cols-3 gap-4 p-4">
+                    ${productCards}
+                </div>
+            `;
+        };
+
+        window.renderProductList = (products, title) => {
+            if (products.length === 0) {
+                return `<div class="p-8 text-center text-light-gray">No se encontraron productos en la categoría "${title}" con el filtro de tipo "${window.appState.currentFilterType}".</div>`;
+            }
+            return `
+                <h2 class="text-3xl font-bold p-4 md:p-8">${title}</h2>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4">
+                    ${products.map(p => window.renderProductCard(p)).join('')}
+                </div>
+            `;
+        };
+
+        window.renderProductCard = (product) => {
+            const isRed = product.category === 'Accesorios' || product.name.includes('Rojo');
+            const cardBg = isRed ? 'bg-primary-red' : 'bg-dark-gray';
+            const cardText = isRed ? 'text-background-dark' : 'text-white';
+            
+            // Usamos product.image directamente (contiene la URL de ejemplo)
+            const imageUrl = product.image; 
+
+            return `
+                <div class="relative ${cardBg} p-4 rounded-xl shadow-lg hover:shadow-primary-red transition duration-300 ease-in-out transform hover:scale-[1.02] ${cardText}">
+                    <img src="${imageUrl}" alt="${product.name}" class="w-full h-48 object-cover rounded-md mb-3 border-2 border-white/20">
+                    
+                    <h3 class="font-bold text-xl mb-1">${product.name}</h3>
+                    <p class="text-light-gray text-sm">${product.description}</p>
+                    <p class="text-2xl font-black mt-2">$${product.price.toFixed(2)}</p>
+                    <button 
+                        onclick="window.addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})" 
+                        class="mt-3 w-full flex items-center justify-center space-x-2 btn-primary px-3 py-2 rounded-lg text-sm font-bold">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <span>Añadir</span>
+                    </button>
+                </div>
+            `;
+        };
+
+        window.toggleCartModal = (open) => {
+            window.appState.isCartModalOpen = open;
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden', !open);
+            if (open) {
+                window.renderCart();
+            }
+        };
+
+        window.renderCart = () => {
+            const cartModalContent = document.getElementById('cart-modal-content');
+            const cartItems = window.appState.cart;
+            const allProducts = window.appState.allProducts;
+            let total = 0;
+            let itemsHtml = '';
+            
+            const productsInCart = Object.keys(cartItems).map(id => {
+                // Buscamos el producto usando el id de producto
+                const product = allProducts.find(p => p.firebaseId === id); 
+                const quantity = cartItems[id];
+                if (product && quantity > 0) {
+                    const subtotal = product.price * quantity;
+                    total += subtotal;
+                    return { ...product, quantity, subtotal };
+                }
+                return null;
+            }).filter(p => p !== null);
+
+            if (productsInCart.length === 0) {
+                itemsHtml = `<p class="text-center text-light-gray py-8">Tu carrito está vacío. ¡Añade algunos artículos!</p>`;
+            } else {
+                itemsHtml = productsInCart.map(item => `
+                    <div class="flex items-center justify-between p-3 border-b border-dark-gray/50 hover:bg-dark-gray/20 transition">
+                        <div class="flex-1">
+                            <h4 class="font-bold">${item.name}</h4>
+                            <p class="text-light-gray text-sm">$${item.price.toFixed(2)} c/u</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="window.updateCartItem('${item.firebaseId}', -1)" class="text-primary-red hover:text-white transition font-bold text-2xl p-1">-</button>
+                            <span class="font-bold w-6 text-center">${item.quantity}</span>
+                            <button onclick="window.updateCartItem('${item.firebaseId}', 1)" class="text-primary-red hover:text-white transition font-bold text-2xl p-1">+</button>
+                        </div>
+                        <span class="font-bold w-20 text-right">$${item.subtotal.toFixed(2)}</span>
+                    </div>
+                `).join('');
+            }
+            
+            // Renderizado del contenido del modal del carrito
+            cartModalContent.innerHTML = `
+                ${itemsHtml}
+                <div class="flex justify-between items-center p-4 mt-4 bg-dark-gray rounded-lg">
+                    <span class="text-2xl font-bold">Total:</span>
+                    <span class="text-3xl font-black text-primary-red">$${total.toFixed(2)}</span>
+                </div>
+                ${productsInCart.length > 0 ? `<button onclick="window.checkout()" class="btn-primary w-full mt-4 py-3 rounded-lg text-lg font-bold">Simular Pago</button>` : ''}
+            `;
+            
+            // Actualizar contador del carrito en el nav
+            document.getElementById('cart-count').textContent = Object.values(cartItems).reduce((sum, q) => sum + q, 0);
+        };
+        
+        window.showNotification = (message) => {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.remove('opacity-0', 'translate-y-full');
+            notif.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                notif.classList.remove('opacity-100', 'translate-y-0');
+                notif.classList.add('opacity-0', 'translate-y-full');
+            }, 3000);
+        };
+
+        // Cargar productos estáticos al iniciar la ventana
+        window.onload = window.loadInitialData;
+    </script>
+
+
+    <div id="notification" class="fixed bottom-4 right-4 bg-primary-red text-background-dark p-4 rounded-lg shadow-2xl font-bold transition-all duration-500 opacity-0 translate-y-full z-50">
+    </div>
+
+    <header class="bg-dark-gray shadow-xl sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-3xl font-black cursor-pointer logo-animated" onclick="window.changeView('Inicio')">
+                Cuidado con el Gato
+            </h1>
+            
+            <div class="flex items-center space-x-4">
+                <button onclick="window.toggleAuthModal(true)" class="flex items-center space-x-2 text-sm text-light-gray hover:text-primary-red transition duration-200">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Registro</span>
+                </button>
+                <div id="profile-status" class="text-xs md:text-sm text-light-gray flex items-center space-x-2">
+                    <i data-lucide="server" class="w-4 h-4"></i>
+                    <span class="text-yellow-500">Cargando conexión...</span> 
+                </div>
+            </div>
+        </div>
+
+        <nav class="bg-dark-gray/80 backdrop-blur-sm shadow-inner">
+            <div class="container mx-auto px-4 flex overflow-x-auto whitespace-nowrap">
+                <a id="nav-Inicio" href="#" onclick="window.changeView('Inicio'); return false;" class="nav-link tab-active px-4 py-3 text-lg hover:text-primary-red transition duration-200">Inicio</a>
+                <a id="nav-Hombres" href="#" onclick="window.changeView('Hombres'); return false;" class="nav-link px-4 py-3 text-lg hover:text-primary-red transition duration-200">Hombres</a>
+                <a id="nav-Mujeres" href="#" onclick="window.changeView('Mujeres'); return false;" class="nav-link px-4 py-3 text-lg hover:text-primary-red transition duration-200">Mujeres</a>
+                <a id="nav-Accesorios" href="#" onclick="window.changeView('Accesorios'); return false;" class="nav-link px-4 py-3 text-lg hover:text-primary-red transition duration-200">Accesorios</a>
+                <a id="nav-Ofertas" href="#" onclick="window.changeView('Ofertas'); return false;" class="nav-link px-4 py-3 text-lg hover:text-primary-red transition duration-200">Ofertas</a>
+                
+                <button onclick="window.toggleCartModal(true)" class="flex items-center space-x-2 px-4 py-3 text-lg text-light-gray hover:text-primary-red transition duration-200 ml-auto">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span class="hidden md:inline">Carrito</span>
+                    <span id="cart-count" class="bg-primary-red text-background-dark text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full ml-1">0</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-8 flex flex-col md:flex-row gap-8">
+        
+        <aside class="w-full md:w-64 bg-dark-gray p-6 rounded-xl shadow-inner h-fit sticky top-28">
+            <h3 class="text-xl font-bold mb-4 text-primary-red">Tipo de Producto</h3>
+            <ul id="product-filters" class="space-y-2">
+                <li class="w-full">
+                    <button id="filter-Todos" onclick="window.changeFilterType('Todos')" class="filter-link w-full text-left p-2 rounded-lg bg-primary-red text-white transition duration-200">Todos</button>
+                </li>
+                <li class="w-full">
+                    <button id="filter-Camiseta" onclick="window.changeFilterType('Camiseta')" class="filter-link w-full text-left p-2 rounded-lg bg-dark-gray text-light-gray hover:bg-primary-red/50 transition duration-200">Camisetas</button>
+                </li>
+                <li class="w-full">
+                    <button id="filter-Vestido" onclick="window.changeFilterType('Vestido')" class="filter-link w-full text-left p-2 rounded-lg bg-dark-gray text-light-gray hover:bg-primary-red/50 transition duration-200">Vestidos</button>
+                </li>
+                <li class="w-full">
+                    <button id="filter-Pantalón" onclick="window.changeFilterType('Pantalón')" class="filter-link w-full text-left p-2 rounded-lg bg-dark-gray text-light-gray hover:bg-primary-red/50 transition duration-200">Pantalones</button>
+                </li>
+                <li class="w-full">
+                    <button id="filter-Sombrero" onclick="window.changeFilterType('Sombrero')" class="filter-link w-full text-left p-2 rounded-lg bg-dark-gray text-light-gray hover:bg-primary-red/50 transition duration-200">Sombreros</button>
+                </li>
+                <li class="w-full">
+                    <button id="filter-Chaqueta" onclick="window.changeFilterType('Chaqueta')" class="filter-link w-full text-left p-2 rounded-lg bg-dark-gray text-light-gray hover:bg-primary-red/50 transition duration-200">Chaquetas</button>
+                </li>
+                </ul>
+        </aside>
+
+        <section id="main-content" class="flex-1">
+            <div class="animate-pulse p-8 text-center text-light-gray">
+                Cargando productos...
+            </div>
+        </section>
+
+    </main>
+
+    <div id="auth-modal" class="fixed inset-0 modal-overlay hidden z-50 flex items-center justify-center p-4 transition-opacity duration-300" onclick="window.toggleAuthModal(false)">
+        <div class="bg-background-dark border-4 border-primary-red w-full max-w-sm rounded-xl shadow-2xl overflow-y-auto max-h-[90vh] transition-transform duration-300" onclick="event.stopPropagation()">
+            <div class="p-5 flex justify-between items-center border-b border-dark-gray">
+                <h3 class="text-3xl font-black text-primary-red flex items-center space-x-3">
+                    <i data-lucide="user-plus" class="w-7 h-7"></i>
+                    <span id="auth-title">Regístrate</span>
+                </h3>
+                <button onclick="window.toggleAuthModal(false)" class="text-light-gray hover:text-white transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div id="auth-form-content" class="p-5">
+                <form id="register-form" onsubmit="window.handleRegister(event)">
+                    <div class="mb-4">
+                        <label for="reg-name" class="block text-sm font-bold mb-1">Nombre</label>
+                        <input type="text" id="reg-name" required class="w-full p-2 rounded bg-dark-gray border border-primary-red/50 focus:border-primary-red text-white">
+                    </div>
+                    <div class="mb-4">
+                        <label for="reg-email" class="block text-sm font-bold mb-1">Email</label>
+                        <input type="email" id="reg-email" required class="w-full p-2 rounded bg-dark-gray border border-primary-red/50 focus:border-primary-red text-white">
+                    </div>
+                    <div class="mb-6">
+                        <label for="reg-password" class="block text-sm font-bold mb-1">Contraseña</label>
+                        <input type="password" id="reg-password" required class="w-full p-2 rounded bg-dark-gray border border-primary-red/50 focus:border-primary-red text-white">
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-3 rounded-lg text-lg font-bold">Crear Cuenta</button>
+                </form>
+                
+                <p id="auth-message" class="mt-4 text-center text-primary-red font-bold hidden"></p>
+                <button onclick="alert('Funcionalidad de login no implementada.')" class="w-full mt-3 text-sm text-light-gray hover:text-white transition">¿Ya tienes cuenta? Inicia Sesión</button>
+            </div>
+        </div>
+    </div>
+    <div id="cart-modal" class="fixed inset-0 modal-overlay hidden z-50 flex items-center justify-center p-4 transition-opacity duration-300" onclick="window.toggleCartModal(false)">
+        
+        <div class="bg-background-dark border-4 border-primary-red w-full max-w-lg rounded-xl shadow-2xl overflow-y-auto max-h-[90vh] transition-transform duration-300" onclick="event.stopPropagation()">
+            <div class="p-5 flex justify-between items-center border-b border-dark-gray">
+                <h3 class="text-3xl font-black text-primary-red flex items-center space-x-3">
+                    <i data-lucide="shopping-bag" class="w-7 h-7"></i>
+                    <span>Tu Carrito</span>
+                </h3>
+                <button onclick="window.toggleCartModal(false)" class="text-light-gray hover:text-white transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div id="cart-modal-content" class="p-5">
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
